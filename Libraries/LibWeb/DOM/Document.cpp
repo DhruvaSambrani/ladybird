@@ -4435,6 +4435,7 @@ void Document::set_focused_area(GC::Ptr<Node> node, InvalidateFocusPseudoClasses
 
     if (navigable())
         page().client().page_did_change_input_method_context();
+    page().client().page_did_change_focused_area();
 }
 
 void Document::note_keyboard_interaction()

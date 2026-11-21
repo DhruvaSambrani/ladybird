@@ -295,6 +295,7 @@ private:
     virtual void page_did_finish_loading(Web::HTML::CrossProcessId, Web::HTML::CrossProcessId) override;
     virtual void page_did_request_hyperlink_download(Web::HTML::SerializedEnvironmentSettingsObject const&, URL::URL const&, Optional<ByteString> const& proposed_filename, Web::ReferrerPolicy::ReferrerPolicy) override;
     virtual void page_did_change_accessibility_focus(Web::UniqueNodeID) override;
+    virtual void page_did_change_focused_area() override;
 
     virtual void page_did_request_alert(Utf16String const&) override;
     virtual void page_did_request_before_unload(String const&) override;
