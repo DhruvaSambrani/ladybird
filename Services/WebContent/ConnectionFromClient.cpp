@@ -3368,12 +3368,20 @@ void ConnectionFromClient::update_input_method_state(Web::PageId page_id)
         if (auto const* text_control = as_if<Web::HTML::FormAssociatedTextControlElement>(document->focused_area().ptr())) {
             auto const& html_element = text_control->text_control_to_html_element();
             auto const* input_element = as_if<Web::HTML::HTMLInputElement>(html_element);
-            if (input_element && input_element->type_state() == Web::HTML::HTMLInputElement::TypeAttributeState::Password) {
+            auto is_password = input_element && input_element->type_state() == Web::HTML::HTMLInputElement::TypeAttributeState::Password;
+            if (is_password) {
                 // NB: Password fields report no surrounding text and are marked as sensitive. Composition still
                 //     works without surrounding text.
                 is_enabled = input_element->is_mutable();
                 is_sensitive = true;
-            } else if (text_control->selection_applies()) {
+            } else if (input_element) {
+                // NB: Email and number inputs take text too, though the selection API doesn't apply to them.
+                is_enabled = input_element->has_selectable_text() && input_element->is_mutable();
+            } else if (auto const* text_area_element = as_if<Web::HTML::HTMLTextAreaElement>(html_element)) {
+                is_enabled = text_area_element->is_mutable();
+            }
+
+            if (!is_password && text_control->selection_applies()) {
                 auto value = text_control->relevant_value();
                 auto selection_start = text_control->selection_start();
                 auto selection_end = text_control->selection_end();
@@ -3382,11 +3390,6 @@ void ConnectionFromClient::update_input_method_state(Web::PageId page_id)
                 auto value_length = value.length_in_code_units();
                 auto text_before_start = cursor > maximum_input_method_surrounding_text_length ? cursor - maximum_input_method_surrounding_text_length : 0;
                 auto text_after_length = min(value_length - cursor, maximum_input_method_surrounding_text_length);
-
-                if (input_element)
-                    is_enabled = input_element->is_mutable();
-                else if (auto const* text_area_element = as_if<Web::HTML::HTMLTextAreaElement>(html_element))
-                    is_enabled = text_area_element->is_mutable();
 
                 cursor_position = AK::clamp_to<i32>(cursor);
                 anchor_position = AK::clamp_to<i32>(anchor);
